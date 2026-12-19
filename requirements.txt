@@ -1,0 +1,3 @@
+# InvestiTrace requires Python 3.10+ standard library only.
+# No external PyPI packages are needed to run the server, EXIF parser,
+# SHA-256 chain-of-custody engine, correlation engine, or grounded AI layer.

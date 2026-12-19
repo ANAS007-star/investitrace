@@ -1,0 +1,10 @@
+----------------------------------------
+Merchant: Central Library Kiosk & Press
+Location: Central Library Atrium
+Receipt #: CLK-19304
+2026-11-18 14:42:08 +05:30
+1x Filter Coffee                $2.25
+1x Binding & Print (24 pgs)     $4.80
+Total: $7.05
+Payment: Campus Card ****7821
+----------------------------------------

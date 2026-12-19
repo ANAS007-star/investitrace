@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InvestiTrace — Digital-Forensics Evidence Correlation</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Top Workstation Bar -->
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M4 17L9 11L13 14L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="4" cy="17" r="2.2" fill="#38bdf8"/>
+          <circle cx="9" cy="11" r="2.2" fill="#a78bfa"/>
+          <circle cx="13" cy="14" r="2.2" fill="#34d399"/>
+          <circle cx="20" cy="6" r="2.2" fill="#fbbf24"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">InvestiTrace</div>
+        <div class="brand-sub">Evidence Correlation Prototype</div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <label class="sr-only" for="case-select">Select Case</label>
+      <select id="case-select" class="select-compact" title="Switch case scenario"></select>
+      <button id="btn-new-case" class="btn btn-ghost btn-sm" title="Start a blank case">+ New Case</button>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btn-ai-settings" class="btn btn-ai-pill btn-sm" title="Configure AI provider (Gemini, OpenAI, Ollama, or Local Grounded Mode)">
+        <span class="ai-dot"></span>
+        <span id="ai-pill-label">Local AI</span>
+      </button>
+      <button id="btn-verify" class="btn btn-ghost btn-sm" title="Re-verify SHA-256 digests">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+        Verify Hashes
+      </button>
+      <div class="dropdown">
+        <button id="btn-export-toggle" class="btn btn-primary btn-sm">
+          Export
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="export-menu" class="dropdown-menu hidden">
+          <button id="exp-print">Print / Save PDF Report</button>
+          <a href="/api/export/json" download>Download Full JSON Report</a>
+          <a href="/api/export/csv" download>Download Timeline CSV</a>
+        </div>
+      </div>
+      <button id="btn-theme" class="btn btn-icon btn-sm" title="Toggle light/dark theme" aria-label="Toggle theme">
+        <svg id="theme-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sub-header Navigation Tabs -->
+  <nav class="subnav no-print">
+    <div class="case-badge-strip">
+      <span id="nav-case-id" class="mono case-id-pill">—</span>
+      <span id="nav-case-title" class="case-title-text">Loading case…</span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="assessment" role="tab">
+        Assessment
+      </button>
+      <button class="tab" data-tab="timeline" role="tab">
+        Unified Timeline <span id="tab-count-events" class="tab-pill">0</span>
+      </button>
+      <button class="tab" data-tab="evidence" role="tab">
+        Evidence Vault <span id="tab-count-evidence" class="tab-pill">0</span>
+      </button>
+      <button class="tab" data-tab="ai" role="tab">
+        AI Investigator <span class="tab-pill tab-pill-ai">AI</span>
+      </button>
+      <button class="tab" data-tab="report" role="tab">
+        Report Preview
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast hidden no-print" role="status" aria-live="polite"></div>
+
+  <main class="container">
+    <!-- ==================== TAB 1: ASSESSMENT ==================== -->
+    <section id="tab-assessment" class="tab-panel active">
+      <!-- Verdict Hero Banner -->
+      <div id="verdict-banner" class="verdict-banner verdict-insufficient">
+        <div class="verdict-left">
+          <div class="verdict-eyebrow">PRELIMINARY ASSESSMENT</div>
+          <div class="verdict-heading-row">
+            <span id="verdict-label" class="verdict-label">—</span>
+            <span id="verdict-pill" class="verdict-code mono">—</span>
+          </div>
+          <p id="verdict-summary" class="verdict-summary">Upload evidence and define a claim to correlate artifacts.</p>
+          <div class="weight-bars">
+            <div class="weight-item">
+              <div class="weight-meta">
+                <span>Weighted Support</span>
+                <span id="support-weight-val" class="mono">0.00</span>
+              </div>
+              <div class="bar-track"><div id="support-bar" class="bar-fill bar-support" style="width:0%"></div></div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-meta">
+                <span>Weighted Contradiction</span>
+                <span id="contra-weight-val" class="mono">0.00</span>
+              </div>
+              <div class="bar-track"><div id="contra-bar" class="bar-fill bar-contra" style="width:0%"></div></div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-meta">
+                <span>Window Coverage</span>
+                <span id="coverage-val" class="mono">0%</span>
+              </div>
+              <div class="bar-track"><div id="coverage-bar" class="bar-fill bar-coverage" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="verdict-right">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 110 110">
+              <circle class="ring-bg" cx="55" cy="55" r="46" />
+              <circle id="score-ring-fg" class="ring-fg" cx="55" cy="55" r="46" stroke-dasharray="289" stroke-dashoffset="289" />
+            </svg>
+            <div class="score-center">
+              <div id="score-value" class="score-num mono">0</div>
+              <div class="score-sub">Score</div>
+            </div>
+          </div>
+          <div class="disclaimer-chip">Requires Human Review</div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Evidence Files</div>
+          <div class="kpi-value mono" id="kpi-evidence">0</div>
+          <div class="kpi-foot" id="kpi-integrity">All SHA-256 verified</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Extracted Events</div>
+          <div class="kpi-value mono" id="kpi-events">0</div>
+          <div class="kpi-foot" id="kpi-inwindow">0 in claim window</div>
+        </div>
+        <div class="kpi-card kpi-good">
+          <div class="kpi-label">Corroborating</div>
+          <div class="kpi-value mono" id="kpi-corr">0</div>
+          <div class="kpi-foot" id="kpi-sources">0 source types</div>
+        </div>
+        <div class="kpi-card kpi-bad">
+          <div class="kpi-label">Conflicts / Gaps</div>
+          <div class="kpi-value mono" id="kpi-contra">0</div>
+          <div class="kpi-foot" id="kpi-gaps">0 gaps detected</div>
+        </div>
+      </div>
+
+      <!-- Visual Swimlane Timeline Strip -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Evidence Swimlane &amp; Claim Window</h2>
+            <p class="card-sub">Events plotted chronologically by source type. Shaded band marks the active claim window.</p>
+          </div>
+          <div class="legend-row">
+            <span class="leg"><i class="dot dot-corr"></i>Corroborates</span>
+            <span class="leg"><i class="dot dot-contra"></i>Contradicts</span>
+            <span class="leg"><i class="dot dot-partial"></i>Partial</span>
+            <span class="leg"><i class="dot dot-ctx"></i>Context</span>
+          </div>
+        </div>
+        <div id="swimlane-container" class="swimlane-container"></div>
+      </div>
+
+      <!-- Split Main Grid: Findings + Claim Editor -->
+      <div class="split-grid">
+        <!-- Findings Column -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Correlation Findings</h2>
+              <p class="card-sub">Rule-based observations citing specific source files and timestamps.</p>
+            </div>
+            <span id="findings-count" class="count-badge mono">0</span>
+          </div>
+          <div id="findings-list" class="findings-list"></div>
+
+          <details class="methodology-box">
+            <summary>How this preliminary score is calculated</summary>
+            <div id="methodology-content" class="methodology-body"></div>
+          </details>
+
+          <div class="disclaimer-box" id="disclaimer-box"></div>
+        </div>
+
+        <!-- Claim Editor Column -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Claim Under Examination</h2>
+              <p class="card-sub">Edit the statement or parameters to test alternate hypotheses live.</p>
+            </div>
+            <button id="btn-parse-claim" class="btn btn-ghost btn-sm" title="Auto-extract date, time, location, and negated terms from the text">
+              Extract Fields
+            </button>
+          </div>
+
+          <form id="claim-form" class="claim-form">
+            <label class="field">
+              <span>Claim Statement</span>
+              <textarea id="cl-statement" rows="3" placeholder="e.g. I was at Harbor Coffee Shop from 09:00 to 10:30 on 2026-11-14 and never connected to the office Wi-Fi."></textarea>
+            </label>
+
+            <div class="form-row-3">
+              <label class="field">
+                <span>Date</span>
+                <input id="cl-date" type="date" />
+              </label>
+              <label class="field">
+                <span>Start Time</span>
+                <input id="cl-start" type="time" />
+              </label>
+              <label class="field">
+                <span>End Time</span>
+                <input id="cl-end" type="time" />
+              </label>
+            </div>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Claimed Location</span>
+                <input id="cl-location" type="text" placeholder="Harbor Coffee Shop" />
+              </label>
+              <label class="field">
+                <span>Subject / Individual</span>
+                <input id="cl-subject" type="text" placeholder="Optional name" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Location Aliases (comma-separated)</span>
+              <input id="cl-aliases" type="text" placeholder="Harbor Cafe, HarborGuest-WiFi" />
+            </label>
+
+            <label class="field">
+              <span>Negated Terms (should NOT appear in window)</span>
+              <input id="cl-negated" type="text" placeholder="office wi-fi, hq-corp, north tower office" />
+            </label>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Keywords (optional)</span>
+                <input id="cl-keywords" type="text" placeholder="coffee, latte, receipt" />
+              </label>
+              <label class="field">
+                <span>Display Timezone Offset</span>
+                <select id="cl-tz">
+                  <option value="+05:30">UTC+05:30 (IST)</option>
+                  <option value="+00:00">UTC+00:00 (UTC)</option>
+                  <option value="-05:00">UTC-05:00 (EST)</option>
+                  <option value="-04:00">UTC-04:00 (EDT)</option>
+                  <option value="-08:00">UTC-08:00 (PST)</option>
+                  <option value="+01:00">UTC+01:00 (CET)</option>
+                  <option value="+08:00">UTC+08:00 (SGT)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Window Buffer (min)</span>
+                <input id="cl-buffer" type="number" min="0" max="120" value="15" />
+              </label>
+              <label class="field">
+                <span>Gap Alert Threshold (min)</span>
+                <input id="cl-gap" type="number" min="5" max="240" value="30" />
+              </label>
+            </div>
+
+            <div class="form-row-3">
+              <label class="field">
+                <span>Ref. Latitude</span>
+                <input id="cl-lat" type="number" step="0.0001" placeholder="12.9352" />
+              </label>
+              <label class="field">
+                <span>Ref. Longitude</span>
+                <input id="cl-lon" type="number" step="0.0001" placeholder="77.6245" />
+              </label>
+              <label class="field">
+                <span>Radius (km)</span>
+                <input id="cl-radius" type="number" step="0.1" min="0.1" value="1.5" />
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Re-Correlate Evidence</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: UNIFIED TIMELINE ==================== -->
+    <section id="tab-timeline" class="tab-panel">
+      <div class="card">
+        <div class="timeline-toolbar">
+          <div class="search-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="tl-search" type="search" placeholder="Search messages, locations, devices, SSIDs, evidence IDs…" />
+          </div>
+          <label class="toggle-chip">
+            <input id="tl-window-only" type="checkbox" />
+            <span>Claim Window Only</span>
+          </label>
+          <button id="tl-reset-filters" class="btn btn-ghost btn-sm">Reset</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group">
+            <span class="filter-label">Source:</span>
+            <button class="chip active" data-src="all">All</button>
+            <button class="chip src-message" data-src="message">Messages</button>
+            <button class="chip src-wifi" data-src="wifi">Wi-Fi</button>
+            <button class="chip src-receipt" data-src="receipt">Receipts</button>
+            <button class="chip src-photo" data-src="photo">Photos</button>
+            <button class="chip src-log" data-src="log">Logs</button>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Status:</span>
+            <button class="chip active" data-status="all">All</button>
+            <button class="chip st-corroborates" data-status="corroborates">Corroborates</button>
+            <button class="chip st-contradicts" data-status="contradicts">Contradicts</button>
+            <button class="chip st-partial" data-status="partial">Partial</button>
+            <button class="chip st-context" data-status="context">Context</button>
+          </div>
+        </div>
+
+        <div id="timeline-stream" class="timeline-stream"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: EVIDENCE VAULT ==================== -->
+    <section id="tab-evidence" class="tab-panel">
+      <div class="vault-top-grid">
+        <!-- Multi-file Drop Zone -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Ingest Evidence Files</h2>
+              <p class="card-sub">Supports CSV, TSV, JSON, TXT, LOG, and JPEG images (pure-Python EXIF parser).</p>
+            </div>
+            <select id="upload-type" class="select-compact" title="Override detected evidence type">
+              <option value="">Auto-detect type</option>
+              <option value="message">Message Record</option>
+              <option value="wifi">Wi-Fi Log</option>
+              <option value="receipt">Receipt / POS</option>
+              <option value="photo">Photo / EXIF</option>
+              <option value="log">System Log</option>
+            </select>
+          </div>
+          <div id="dropzone" class="dropzone" tabindex="0">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <div class="dz-title">Drop evidence files here or click to browse</div>
+            <div class="dz-sub">SHA-256 chain-of-custody hashes are computed automatically on ingestion.</div>
+            <input id="file-input" type="file" multiple hidden accept=".csv,.tsv,.json,.txt,.log,.jpg,.jpeg" />
+          </div>
+        </div>
+
+        <!-- Quick Paste Raw Evidence -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Paste Evidence Snippet</h2>
+              <p class="card-sub">Quickly add a copied chat log, Wi-Fi entry, receipt text, or JSON metadata.</p>
+            </div>
+          </div>
+          <form id="paste-form" class="paste-form">
+            <div class="form-row-2">
+              <input id="paste-name" type="text" placeholder="evidence_snippet.txt" value="manual_snippet.txt" />
+              <select id="paste-type">
+                <option value="">Auto-detect</option>
+                <option value="message">Message</option>
+                <option value="wifi">Wi-Fi Log</option>
+                <option value="receipt">Receipt</option>
+                <option value="photo">Photo Record</option>
+                <option value="log">System Log</option>
+              </select>
+            </div>
+            <textarea id="paste-text" rows="4" placeholder="2026-11-14 09:45:00+05:30 [Maya]: Saw Jordan near North Tower lobby.&#10;Or messy text: At 09:48 am Jordan walked past the security desk at North Tower."></textarea>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary btn-sm">Add &amp; Correlate</button>
+              <button id="btn-ai-extract" type="button" class="btn btn-ai btn-sm" title="Use AI to parse messy prose into structured timestamped events">AI Extract Messy Text</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Chain-of-Custody Table -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Chain-of-Custody Evidence Manifest</h2>
+            <p class="card-sub">Immutable SHA-256 digests recorded upon ingestion. Change source type to re-parse.</p>
+          </div>
+          <span id="vault-summary" class="count-badge mono">0 files</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Filename &amp; Parser</th>
+                <th>Source Type</th>
+                <th>Events</th>
+                <th>Time Range</th>
+                <th>SHA-256 Digest</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="evidence-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Evidence Inspector Drawer -->
+      <div id="evidence-preview-card" class="card hidden">
+        <div class="card-head">
+          <div>
+            <h2 id="preview-title">Evidence Preview</h2>
+            <p id="preview-meta" class="card-sub mono"></p>
+          </div>
+          <button id="btn-close-preview" class="btn btn-ghost btn-sm">Close</button>
+        </div>
+        <div id="preview-warnings" class="preview-warnings"></div>
+        <pre id="preview-raw" class="raw-code"></pre>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: AI INVESTIGATOR ==================== -->
+    <section id="tab-ai" class="tab-panel">
+      <div class="ai-banner">
+        <div>
+          <div class="verdict-eyebrow">GROUNDED AI CO-PILOT</div>
+          <h2 style="margin:0;font-size:19px;">AI Investigator Assistant</h2>
+          <p class="card-sub" id="ai-mode-subtitle" style="margin-top:4px;">Every AI answer is grounded in verified Evidence IDs and audited against the Evidence Vault.</p>
+        </div>
+        <div class="btn-row">
+          <span id="ai-mode-badge" class="ai-status-badge mono">Local Grounded AI Mode</span>
+          <button id="btn-ai-config-open" class="btn btn-ghost btn-sm">Configure LLM Key</button>
+        </div>
+      </div>
+
+      <div class="ai-grid">
+        <!-- Left: AI Executive Case Brief -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>AI Executive Case Brief</h2>
+              <p class="card-sub">Synthesizes corroborations, contradictions, alternative hypotheses, and next steps.</p>
+            </div>
+            <button id="btn-gen-brief" class="btn btn-ai btn-sm">Generate Brief</button>
+          </div>
+          <div id="ai-brief-status" class="ai-audit-bar hidden"></div>
+          <div id="ai-brief-content" class="ai-brief-body">
+            <div class="empty-state">
+              Click <strong>Generate Brief</strong> to produce a citation-grounded executive summary with objective alternative hypotheses and recommended follow-up steps.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Ask the Evidence Chat -->
+        <div class="card ai-chat-card">
+          <div class="card-head" style="margin-bottom:10px;">
+            <div>
+              <h2>Ask the Evidence</h2>
+              <p class="card-sub">Query timelines, conflicts, clock skew, gaps, and SHA-256 status.</p>
+            </div>
+            <button id="btn-clear-chat" class="btn btn-ghost btn-sm">Clear</button>
+          </div>
+          <div class="ai-suggestions">
+            <button class="chip" data-ask="What contradicts the claim?">What contradicts the claim?</button>
+            <button class="chip" data-ask="What happened between 09:45 and 10:15?">09:45–10:15 activity?</button>
+            <button class="chip" data-ask="Could timezone offset or clock drift explain any conflict?">Clock / timezone check?</button>
+            <button class="chip" data-ask="Are there unobserved timeline gaps?">Timeline gaps?</button>
+            <button class="chip" data-ask="Draft a concise supervisor summary.">Supervisor summary</button>
+          </div>
+          <div id="ai-chat-log" class="ai-chat-log"></div>
+          <form id="ai-chat-form" class="ai-chat-form">
+            <input id="ai-question" type="text" placeholder="Ask about this case's evidence, times, locations, or hashes…" autocomplete="off" />
+            <button type="submit" class="btn btn-ai btn-sm">Ask</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: REPORT PREVIEW ==================== -->
+    <section id="tab-report" class="tab-panel">
+      <div class="report-toolbar no-print">
+        <div>
+          <h2>Preliminary Forensic Correlation Report</h2>
+          <p class="card-sub">Print-ready summary including evidence manifest, methodology, findings, and timeline.</p>
+        </div>
+        <div class="btn-row">
+          <button id="btn-report-print" class="btn btn-primary btn-sm">Print / Save as PDF</button>
+          <a href="/api/export/json" download class="btn btn-ghost btn-sm">Export JSON</a>
+          <a href="/api/export/csv" download class="btn btn-ghost btn-sm">Export CSV</a>
+        </div>
+      </div>
+      <article id="report-sheet" class="report-sheet"></article>
+    </section>
+  </main>
+
+  <!-- AI Settings Modal -->
+  <div id="ai-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-card">
+      <div class="card-head">
+        <div>
+          <h2 id="ai-modal-title">AI Provider Settings</h2>
+          <p class="card-sub">Optional live LLM connection. Keys stay strictly in session memory and are never written to disk.</p>
+        </div>
+        <button id="btn-ai-modal-close" class="btn btn-icon btn-sm" aria-label="Close">✕</button>
+      </div>
+      <form id="ai-config-form" class="claim-form">
+        <label class="field">
+          <span>Provider</span>
+          <select id="ai-cfg-provider">
+            <option value="auto">Auto (use env key if present, else Local Grounded AI)</option>
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI / OpenAI-compatible (Groq, OpenRouter, Ollama)</option>
+            <option value="local">Local Grounded AI Mode (Offline, zero API key)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>API Key (leave blank to use env var or local Ollama)</span>
+          <input id="ai-cfg-key" type="password" placeholder="AIza... or sk-..." autocomplete="off" />
+        </label>
+        <div class="form-row-2">
+          <label class="field">
+            <span>Model (optional override)</span>
+            <input id="ai-cfg-model" type="text" placeholder="gemini-2.5-flash / gpt-4o-mini" />
+          </label>
+          <label class="field">
+            <span>Base URL (OpenAI-compatible only)</span>
+            <input id="ai-cfg-base" type="text" placeholder="https://api.openai.com/v1" />
+          </label>
+        </div>
+        <div class="disclaimer-box" style="margin-top:4px;">
+          For local offline LLM via Ollama, select <strong>OpenAI-compatible</strong>, leave API Key empty, set Base URL to <code>http://localhost:11434/v1</code>, and Model to e.g. <code>llama3.2</code>.
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;margin-top:6px;">
+          <button type="button" id="btn-ai-cfg-cancel" class="btn btn-ghost btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-ai btn-sm">Save AI Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

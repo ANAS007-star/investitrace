@@ -1,0 +1,14 @@
+========================================
+Merchant: Harbor Coffee Shop
+Address: 18 Marina Promenade
+Receipt #: HCS-88241
+Date: 2026-11-14 09:12:34 +05:30
+----------------------------------------
+1x Cold Brew Latte              $4.50
+1x Almond Croissant             $2.35
+----------------------------------------
+Subtotal:                       $6.85
+Tax:                            $0.00
+Total: $6.85
+Payment: Visa Debit ****4419 (Tap)
+========================================

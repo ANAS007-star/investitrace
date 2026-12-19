@@ -1,0 +1,6 @@
+timestamp,event,user,mac,ssid,ap,location
+2026-11-18 14:04:11+05:30,ASSOCIATED,ebrooks,DC:A6:32:14:9B:02,CampusLib-WiFi,LIB-2F-04,Central Library Floor 2
+2026-11-18 14:32:50+05:30,ROAM,ebrooks,DC:A6:32:14:9B:02,CampusLib-WiFi,LIB-CAFE-01,Central Library Kiosk
+2026-11-18 15:01:15+05:30,ROAM,ebrooks,DC:A6:32:14:9B:02,CampusLib-WiFi,LIB-2F-04,Central Library Reading Room
+2026-11-18 15:39:44+05:30,ROAM,ebrooks,DC:A6:32:14:9B:02,CampusLib-WiFi,LIB-2F-05,Central Library Floor 2
+2026-11-18 15:58:09+05:30,DISASSOCIATED,ebrooks,DC:A6:32:14:9B:02,CampusLib-WiFi,LIB-2F-05,Central Library Floor 2

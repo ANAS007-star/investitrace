@@ -1,0 +1,53 @@
+{
+  "case_id": "IT-2026-041",
+  "title": "Harbor Coffee vs. HQ Office Access Claim",
+  "description": "An employee claims they worked remotely from Harbor Coffee Shop all morning and never connected to the office Wi-Fi network.",
+  "investigator": "Analyst R. Nair",
+  "claim": {
+    "statement": "I was at Harbor Coffee Shop from 09:00 to 10:30 on 2026-11-14 and never connected to the office Wi-Fi.",
+    "date": "2026-11-14",
+    "start_time": "09:00",
+    "end_time": "10:30",
+    "location": "Harbor Coffee Shop",
+    "location_aliases": [
+      "Harbor Coffee",
+      "Harbor Cafe",
+      "HarborGuest-WiFi"
+    ],
+    "negated_terms": [
+      "office wi-fi",
+      "hq-corp",
+      "north tower office"
+    ],
+    "keywords": [
+      "coffee",
+      "latte",
+      "wifi"
+    ],
+    "subject": "Jordan Patel",
+    "timezone_offset": "+05:30",
+    "window_buffer_minutes": 15,
+    "gap_threshold_minutes": 30,
+    "reference_lat": 12.9352,
+    "reference_lon": 77.6245,
+    "max_location_radius_km": 1.2
+  },
+  "evidence_files": [
+    {
+      "filename": "sms_messages.csv",
+      "source_type": "message"
+    },
+    {
+      "filename": "wifi_access.log",
+      "source_type": "wifi"
+    },
+    {
+      "filename": "coffee_receipt.txt",
+      "source_type": "receipt"
+    },
+    {
+      "filename": "street_photo.jpg",
+      "source_type": "photo"
+    }
+  ]
+}

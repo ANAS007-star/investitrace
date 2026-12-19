@@ -1,0 +1,6 @@
+# Corporate & Guest WLAN Controller Auth Log (UTC)
+2026-11-14T03:38:12Z event=ASSOCIATED user="jpatel" mac=A4:C3:F0:88:12:4D ssid="HarborGuest-WiFi" ap=AP-HBR-01 location="Harbor Coffee Shop" rssi=-61
+2026-11-14T03:54:05Z event=ROAM user="jpatel" mac=A4:C3:F0:88:12:4D ssid="HarborGuest-WiFi" ap=AP-HBR-02 location="Harbor Coffee Shop" rssi=-66
+2026-11-14T04:01:40Z event=DISASSOCIATED user="jpatel" mac=A4:C3:F0:88:12:4D ssid="HarborGuest-WiFi" ap=AP-HBR-02 location="Harbor Coffee Shop"
+2026-11-14T04:22:19Z event=AUTHENTICATED user="jpatel" mac=A4:C3:F0:88:12:4D ssid="HQ-Corp-5G" ap=AP-NT4-09 location="North Tower Office" rssi=-52
+2026-11-14T04:39:51Z event=DISASSOCIATED user="jpatel" mac=A4:C3:F0:88:12:4D ssid="HQ-Corp-5G" ap=AP-NT4-09 location="North Tower Office"

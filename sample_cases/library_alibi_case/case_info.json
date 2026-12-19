@@ -1,0 +1,52 @@
+{
+  "case_id": "IT-2026-052",
+  "title": "Central Library Study Alibi",
+  "description": "Verification of a student's statement claiming continuous presence at Central Library during an alleged incident at South Warehouse.",
+  "investigator": "Analyst S. Verma",
+  "claim": {
+    "statement": "I stayed at Central Library from 14:00 to 16:00 on 2026-11-18 and did not visit South Warehouse.",
+    "date": "2026-11-18",
+    "start_time": "14:00",
+    "end_time": "16:00",
+    "location": "Central Library",
+    "location_aliases": [
+      "Central Library Floor 2",
+      "Reading Room",
+      "CampusLib-WiFi"
+    ],
+    "negated_terms": [
+      "south warehouse",
+      "warehouse bay"
+    ],
+    "keywords": [
+      "thesis",
+      "notes",
+      "library"
+    ],
+    "subject": "Elena Brooks",
+    "timezone_offset": "+05:30",
+    "window_buffer_minutes": 15,
+    "gap_threshold_minutes": 30,
+    "reference_lat": 12.9716,
+    "reference_lon": 77.5946,
+    "max_location_radius_km": 1.0
+  },
+  "evidence_files": [
+    {
+      "filename": "chat_export.json",
+      "source_type": "message"
+    },
+    {
+      "filename": "campus_wifi.csv",
+      "source_type": "wifi"
+    },
+    {
+      "filename": "bookstore_receipt.txt",
+      "source_type": "receipt"
+    },
+    {
+      "filename": "library_photo.jpg",
+      "source_type": "photo"
+    }
+  ]
+}
